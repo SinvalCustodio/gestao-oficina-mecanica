@@ -4,13 +4,14 @@ Aplicação web para organizar clientes, veículos e ordens de serviço de uma o
 
 ## Funcionalidades
 
-- Login de demonstração com validação de e-mail e senha e opção para mostrar ou ocultar a senha.
+- Login com validação de e-mail e senha e opção para mostrar ou ocultar a senha.
+- Cadastro de conta com dados pessoais e autenticação no backend.
 - Painel inicial com indicadores e atalhos para as principais áreas.
 - Cadastro, consulta, edição e exclusão de clientes, veículos e ordens de serviço.
 - Pesquisa de clientes, veículos e ordens de serviço.
 - Interface adaptável a computadores e dispositivos móveis.
 
-> **Atenção:** o login desta versão é uma demonstração no frontend, e os dados ficam no navegador. Ele não substitui autenticação, autorização ou armazenamento seguros em um servidor de produção.
+> **Atenção:** contas e senhas são armazenadas no backend local, com senhas protegidas por BCrypt e sessão em cookie `HttpOnly`. Os dados operacionais ainda incluem armazenamento local de demonstração; configure HTTPS, CORS e cookies seguros antes de disponibilizar o sistema em produção.
 
 ## Tecnologias
 
@@ -18,11 +19,14 @@ Aplicação web para organizar clientes, veículos e ordens de serviço de uma o
 - Vite
 - Tailwind CSS
 - JavaScript
-- LocalStorage para os dados locais
+- Spring Boot e Spring Security
+- H2 para contas e clientes
+- LocalStorage para dados operacionais de demonstração
 
 ## Requisitos
 
 - Node.js e npm. Consulte a versão recomendada pelo Vite para a versão instalada no projeto.
+- Java 25 ou superior e Maven para executar o backend.
 
 ## Executar localmente
 
@@ -33,7 +37,14 @@ npm install
 npm run dev
 ```
 
-O Vite informará o endereço local, normalmente `http://localhost:5173`.
+Em outro terminal, inicie a API:
+
+```powershell
+cd backend
+mvn spring-boot:run
+```
+
+O Vite informará o endereço local, normalmente `http://localhost:5173`; a API inicia em `http://localhost:8080`.
 
 Para validar as alterações e preparar uma versão de produção:
 
@@ -42,14 +53,20 @@ npm run lint
 npm run build
 ```
 
-## Acesso de demonstração
+## Criar uma conta
 
-Na tela de login, use **Preencher acesso** para preencher a conta de demonstração:
+Na tela inicial, selecione **Criar minha conta** e informe nome, e-mail e senha. O telefone é opcional. A senha deve ter ao menos 8 caracteres, com letras maiúsculas, minúsculas e números. Depois do cadastro, entre com o e-mail e a senha escolhidos.
 
-- E-mail: `admin@oficina.com`
-- Senha: `Admin123`
+O backend salva as senhas com BCrypt e usa uma sessão protegida por cookie `HttpOnly` e CSRF. A API precisa estar em execução para cadastrar, autenticar ou consultar clientes. Consulte [backend/README.md](./backend/README.md) para detalhes de configuração.
 
 ## Histórico de alterações
+
+### 2026-11-26 — Cadastro e autenticação
+
+- Adicionadas páginas de cadastro e login com navegação entre elas, validação de dados e confirmação de senha.
+- Criada autenticação no backend com BCrypt, sessão segura, proteção CSRF e validação de e-mail único.
+- Removidas as credenciais padrão em texto puro do navegador e protegidos os endpoints de clientes.
+- Testados cadastro, hash da senha, duplicidade de e-mail, login, sessão, autorização e logout.
 
 ### 2026-11-12 — Execução e verificação
 

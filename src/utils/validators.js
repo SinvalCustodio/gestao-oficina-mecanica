@@ -52,7 +52,7 @@ export const validateEmail = (email) => {
  * 
  * Regras:
  * 1. Não pode ser vazia
- * 2. Mínimo de 6 caracteres
+ * 2. Mínimo de 8 caracteres
  * 3. Pelo menos 1 letra maiúscula (A-Z)
  * 4. Pelo menos 1 letra minúscula (a-z)
  * 5. Pelo menos 1 número (0-9)
@@ -69,11 +69,11 @@ export const validatePassword = (password) => {
     };
   }
 
-  // Verifica tamanho mínimo (6 caracteres)
-  if (password.length < 6) {
+  // Verifica tamanho mínimo (8 caracteres)
+  if (password.length < 8) {
     return {
       isValid: false,
-      message: '⚠️ A senha deve ter no mínimo 6 caracteres'
+      message: '⚠️ A senha deve ter no mínimo 8 caracteres'
     };
   }
 

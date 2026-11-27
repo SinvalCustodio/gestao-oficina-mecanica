@@ -1,18 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import Login from './pages/Login';
+import RegisterForm from './components/auth/RegisterForm';
 import MainLayout from './components/layout/MainLayout';
 import Icon from './components/layout/Icon';
 import Clients from './pages/Clients';
 import Vehicles from './pages/Vehicles';
 import ServiceOrders from './pages/ServiceOrders';
-import {
-  getCurrentUser,
-  initializeLocalStorage,
-  isAuthenticated,
-  loadData,
-  logoutUser,
-  STORAGE_KEYS
-} from './services/localStorageService';
+import { loadData, initializeLocalStorage, STORAGE_KEYS } from './services/localStorageService';
+import { authService } from './services/api';
 
 const pageLabels = {
   dashboard: 'Visão geral',
@@ -22,23 +18,8 @@ const pageLabels = {
   reports: 'Relatórios'
 };
 
-function App() {
-  const [user, setUser] = useState(() => {
-    initializeLocalStorage();
-    return isAuthenticated() ? getCurrentUser() : null;
-  });
+function AuthenticatedApp({ user, onLogout, authError }) {
   const [activePage, setActivePage] = useState('dashboard');
-
-  const handleLogin = (userData) => setUser(userData);
-
-  const handleLogout = () => {
-    logoutUser();
-    setUser(null);
-  };
-
-  if (!user) {
-    return <Login onLogin={handleLogin} />;
-  }
 
   const vehicles = loadData(STORAGE_KEYS.VEHICLES);
   const orders = loadData(STORAGE_KEYS.SERVICE_ORDERS);
@@ -151,11 +132,88 @@ function App() {
       userName={user.name}
       activePage={activePage}
       pageTitle={pageLabels[activePage] || 'Oficina'}
-      onLogout={handleLogout}
+      onLogout={onLogout}
       onPageChange={setActivePage}
     >
+      {authError && <div className="login-error auth-error" role="alert">{authError}</div>}
       {renderContent()}
     </MainLayout>
+  );
+}
+
+function AppContent() {
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
+  const [authError, setAuthError] = useState('');
+
+  useEffect(() => {
+    initializeLocalStorage();
+    authService.contaAtual()
+      .then(setUser)
+      .catch((error) => {
+        if (error.status !== 401) {
+          setAuthError(`Não foi possível conectar à API. ${error.message}`);
+        }
+      })
+      .finally(() => setIsCheckingSession(false));
+  }, []);
+
+  const handleLogin = (userData) => {
+    setUser(userData);
+    setAuthError('');
+    navigate('/app', { replace: true });
+  };
+
+  const handleLogout = async () => {
+    try {
+      await authService.sair();
+      setUser(null);
+      setAuthError('');
+      navigate('/login', { replace: true });
+    } catch (error) {
+      if (error.status === 401) {
+        setUser(null);
+        navigate('/login', { replace: true });
+        return;
+      }
+
+      setAuthError(`Não foi possível encerrar a sessão. ${error.message}`);
+    }
+  };
+
+  if (isCheckingSession) {
+    return <main className="auth-loading" aria-live="polite">Verificando sua sessão...</main>;
+  }
+
+  if (user) {
+    return <AuthenticatedApp user={user} onLogout={handleLogout} authError={authError} />;
+  }
+
+  return (
+    <Routes>
+      <Route path="/login" element={<Login onLogin={handleLogin} initialError={authError} />} />
+      <Route
+        path="/cadastro"
+        element={(
+          <RegisterForm
+            onRegistrationSuccess={(email) => navigate('/login', {
+              replace: true,
+              state: { registrationComplete: true, registeredEmail: email }
+            })}
+          />
+        )}
+      />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
+}
+
+function App() {
+  return (
+    <HashRouter>
+      <AppContent />
+    </HashRouter>
   );
 }
 
