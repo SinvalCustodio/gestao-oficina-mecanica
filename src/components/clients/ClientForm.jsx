@@ -89,6 +89,16 @@ const ClientForm = ({ initialData, onSubmit, onCancel }) => {
             <h3 id="client-form-title">{initialData ? 'Editar cliente' : 'Novo cliente'}</h3>
             <p>Preencha os dados para manter tudo organizado.</p>
           </div>
+          <button
+            type="button"
+            className="dialog-close-button"
+            onClick={onCancel}
+            aria-label="Fechar formulário"
+            title="Fechar"
+            disabled={isSubmitting}
+          >
+            <Icon name="x" size={18} />
+          </button>
         </div>
         
         {/* Formulário */}

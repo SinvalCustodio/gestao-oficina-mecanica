@@ -267,6 +267,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .dialog-panel-wide { max-width: 700px; }
 .dialog-header { display: flex; min-height: 72px; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #ebeee8; background: #fcfcfa; }
 .dialog-header-mark { display: grid; width: 37px; height: 37px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: #f0f4e8; color: #607844; }
+.dialog-close-button { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; margin-left: auto; border: 1px solid #e6eae2; border-radius: 8px; background: #fff; color: #707a70; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.dialog-close-button:hover:not(:disabled) { border-color: #d7dfcd; background: #f3f6ef; color: #34442e; }
+.dialog-close-button:focus-visible { outline: 2px solid #9eb778; outline-offset: 2px; }
+.dialog-close-button:disabled { cursor: not-allowed; opacity: .55; }
 .dialog-header h3 { margin: 0; color: #303b32; font-size: 15px; font-weight: 680; }
 .dialog-header p { margin: 4px 0 0; color: #90988e; font-size: 9px; }
 .dialog-form { display: flex; flex-direction: column; gap: 15px; padding: 20px; }
