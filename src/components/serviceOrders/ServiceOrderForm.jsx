@@ -164,6 +164,16 @@ const ServiceOrderForm = ({ initialData, onSubmit, onCancel }) => {
             <h3 id="service-order-form-title">{initialData ? 'Editar ordem de serviço' : 'Nova ordem de serviço'}</h3>
             <p>Registre o atendimento, os serviços e as peças utilizadas.</p>
           </div>
+          <button
+            type="button"
+            className="dialog-close-button"
+            onClick={onCancel}
+            aria-label="Fechar formulário"
+            title="Fechar"
+            disabled={isSubmitting}
+          >
+            <Icon name="x" size={18} />
+          </button>
         </div>
         
         {/* Formulário */}

@@ -125,6 +125,16 @@ const VehicleForm = ({ initialData, onSubmit, onCancel }) => {
                         <h3 id="vehicle-form-title">{initialData ? 'Editar veículo' : 'Novo veículo'}</h3>
                         <p>Identifique o veículo e vincule-o a um cliente.</p>
                     </div>
+                    <button
+                        type="button"
+                        className="dialog-close-button"
+                        onClick={onCancel}
+                        aria-label="Fechar formulário"
+                        title="Fechar"
+                        disabled={isSubmitting}
+                    >
+                        <Icon name="x" size={18} />
+                    </button>
                 </div>
 
                 {/* Formulário */}
